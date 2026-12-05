@@ -2,7 +2,19 @@
 
 [简体中文](README_zh.md) · [Technical notes (Chinese)](docs/technical_retrospective.md) · [Model comparisons](benchmarks/README.md)
 
-**How strong does a 20-tick directional signal need to be to cover trading fees?** This project uses 2,401,200 book snapshots from five equities over 120 trading days. DeepLOB-GRU takes a 100-tick window with 130 features and estimates down, hold and up probabilities. The policy goes long when the up-minus-down probability exceeds a positive threshold, short below its negative, and holds otherwise.
+## Competition task
+
+The financial data track of the second Liangwen Cup asks participants to use A-share order books and order flow to predict **the direction of the future mid-price relative to the current mid-price**. The mid-price is the mean of the best bid and best ask. The data cover five anonymized stocks over 120 trading days, with snapshots of ten levels of bid and ask prices and sizes, plus order-flow statistics, every three seconds.
+
+Each prediction may use up to 100 ticks, including the current tick. The five forecast horizons are 5, 10, 20, 40 and 60 ticks. The highest horizon score counts toward the ranking. Labels use the future minus current normalized mid-price. A difference within ±α, including the endpoints, is stable (1). A difference below the band is down (0), and one above is up (2). The band half-width α is 0.05% at 5 and 10 ticks and 0.10% at 20, 40 and 60 ticks.
+
+**The platform scores cumulative return after fees.** An up prediction buys now and sells at the horizon. A down prediction sells existing inventory and buys it back at the horizon. A stable prediction generates no trade. Each purchase and sale incurs a 0.01% commission (1 bp). The horizon score is the sum of net trade returns.
+
+The organizers describe the task in the task briefing (March 27, 2026), pp. 7, 12–14 and 17–18, and the platform submission and model training lecture (April 1, 2026), pp. 7–8.
+
+## Research question
+
+**For a 20-tick forecast (about one minute), how strong must the directional signal be to justify a trade?** This project uses 2,401,200 snapshots. DeepLOB-GRU estimates three class probabilities from a 100-tick window with 130 features. The policy buys when the up-minus-down probability exceeds a positive threshold, sells below its negative, and holds otherwise. The sweep below varies this decision threshold while keeping the official label band α fixed.
 
 ## One model across three decision thresholds
 
