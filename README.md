@@ -49,7 +49,17 @@ The synthetic book contains the 61 raw inputs required for deployment. The demo 
 
 ## Reproduce with competition data
 
-The following commands require the original Parquet files. Dates 0–95 are used for training and dates 96–119 for model selection and threshold sweeps.
+[Download the training archive (2026train_set.zip, 279.5 MiB)](https://github.com/SoulBoy-zz/LOB-Microstructure-Alpha/releases/download/training-data-2026/2026train_set.zip). Its 1,200 Parquet files each contain one morning or afternoon session for one stock on one trading day.
+
+Place the ZIP in the repository root and extract it with the following command. The first session file will be at `data/2026train_set/snapshot_sym0_date0_am.parquet`.
+
+```bash
+python -m zipfile -e 2026train_set.zip data
+```
+
+The archive's SHA-256 is `5026de86e7bc79285852e0fa73f6f576cac820bc44d130d939129d10a9945df5`.
+
+Dates 0–95 are used for training and dates 96–119 for model selection and threshold sweeps.
 
 ### 1. (Optional) Fee-Adjusted Optimal Action Relabeling
 ```bash

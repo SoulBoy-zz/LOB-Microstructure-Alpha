@@ -49,7 +49,17 @@ python scripts/quickstart_demo.py
 
 ## 使用竞赛数据复现
 
-以下命令需要自行准备原始 Parquet 数据。训练按日期划分，0–95 日训练，96–119 日选模型并扫描阈值。
+[下载训练集 2026train_set.zip（279.5 MiB）](https://github.com/SoulBoy-zz/LOB-Microstructure-Alpha/releases/download/training-data-2026/2026train_set.zip)。压缩包包含 1,200 个 Parquet 文件，每个文件对应一只股票在一个交易日上午或下午的盘口快照。
+
+将下载的压缩包放在仓库根目录，运行以下命令解压。解压后应能找到 `data/2026train_set/snapshot_sym0_date0_am.parquet`。
+
+```bash
+python -m zipfile -e 2026train_set.zip data
+```
+
+压缩包 SHA-256 为 `5026de86e7bc79285852e0fa73f6f576cac820bc44d130d939129d10a9945df5`。
+
+训练按日期划分，0–95 日训练，96–119 日选模型并扫描阈值。
 
 ### 1.（可选）面向手续费后净收益的 PnL 最优动作重标注
 ```bash
