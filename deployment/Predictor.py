@@ -1,5 +1,5 @@
 """
-High-throughput competition Predictor using compiled Feature Plans (~500x preprocessing speedup).
+High-throughput competition Predictor using compiled Feature Plans.
 
 Key engineering optimizations over naive DataFrame feature engineering:
     1. Tail-slice truncation: slices only the trailing `seq_len` (100) ticks per snapshot DataFrame
@@ -20,8 +20,10 @@ import pandas as pd
 import torch
 
 try:
+    from .feature_engineering import add_engineered_features, clean_feature_array
     from .models import build_model
-except Exception:
+except ImportError:
+    from feature_engineering import add_engineered_features, clean_feature_array
     from models import build_model
 
 
@@ -159,9 +161,9 @@ class Predictor:
             # Slice trailing `seq_len` rows BEFORE extracting numpy buffer (avoids copying 50k rows)
             tail_df = df.iloc[-self.seq_len :] if len(df) >= self.seq_len else df
             arr = tail_df[self.raw_cols].to_numpy(dtype=np.float32, copy=False)
-            raw[b, -arr.shape[0] :, :] = arr
+            if len(arr):
+                raw[b, -len(arr) :, :] = arr
 
-        np.nan_to_num(raw, copy=False, nan=0.0, posinf=0.0, neginf=0.0)
         return raw
 
     def _r(self, raw: np.ndarray, name: str) -> np.ndarray:
@@ -234,7 +236,6 @@ class Predictor:
             else:
                 raise ValueError(f"Unknown feature operation: {kind!r}")
 
-        np.nan_to_num(out, copy=False, nan=0.0, posinf=0.0, neginf=0.0)
         return out
 
     def _normalize_batch(self, arr: np.ndarray) -> np.ndarray:
@@ -262,13 +263,25 @@ class Predictor:
 
         raise ValueError(f"Unknown normalize mode: {self.normalize!r}")
 
+    def _prepare_batch(self, windows: List[pd.DataFrame]) -> np.ndarray:
+        raw = self._stack_raw_batch(windows)
+        with np.errstate(invalid="ignore", divide="ignore", over="ignore"):
+            features = self._build_model_features(raw)
+        valid = np.isfinite(raw).all(axis=(1, 2)) & np.isfinite(features).all(axis=(1, 2))
+        for i in np.flatnonzero(~valid):
+            # Earlier rows may supply the last valid value before the trailing window.
+            reference = add_engineered_features(windows[i])
+            tail = clean_feature_array(reference, self.feature_cols)[-self.seq_len :]
+            features[i].fill(0.0)
+            features[i, -len(tail) :] = tail
+        return self._normalize_batch(features)
+
     def predict_proba(self, x: List[pd.DataFrame]) -> np.ndarray:
         """Return `(B, 3)` class probabilities `[p_down, p_hold, p_up]` for local backtest evaluation."""
         if len(x) == 0:
             return np.empty((0, 3), dtype=np.float32)
 
-        raw = self._stack_raw_batch(x)
-        feats = self._normalize_batch(self._build_model_features(raw))
+        feats = self._prepare_batch(x)
         xb = torch.from_numpy(feats).to(self.device, non_blocking=False)
 
         with torch.inference_mode():

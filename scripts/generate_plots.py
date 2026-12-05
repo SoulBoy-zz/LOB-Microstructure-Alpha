@@ -1,5 +1,5 @@
 """
-Reproduce all portfolio figures in `assets/` directly from authentic CSV grids in `results/`.
+Reproduce all portfolio figures in `assets/` from validation grids and historical competition notes.
 
 Usage:
     python scripts/generate_plots.py
@@ -56,10 +56,10 @@ def plot_margin_decoupling() -> Path:
 
     l1 = ax1.plot(
         tau, pnl, color="#0f62fe", marker="o", markersize=4.8, linewidth=2.3,
-        label="Fee-Adjusted Cum. Return (Left)", zorder=4,
+        label="Competition score (left)", zorder=4,
     )
-    ax1.set_xlabel("Decision Margin Threshold  τ = P(up) − P(down)", fontsize=10.5, fontweight="bold", labelpad=6)
-    ax1.set_ylabel("Fee-Adjusted Cumulative Return (1 bp/side)", fontsize=10.5, color="#0f62fe", fontweight="bold")
+    ax1.set_xlabel("Threshold τ on |P(up) − P(down)|", fontsize=10.5, fontweight="bold", labelpad=6)
+    ax1.set_ylabel("Competition score (1 bp per side)", fontsize=10.5, color="#0f62fe", fontweight="bold")
     ax1.tick_params(axis="y", labelcolor="#0f62fe")
     ax1.set_ylim(-55, 13)
     ax1.set_xlim(-0.02, 0.72)
@@ -138,7 +138,7 @@ def plot_margin_decoupling() -> Path:
             color=color, marker=marker, markersize=3.8, linewidth=2.0, label=lbl, alpha=0.92,
         )
 
-    ax2.set_xlabel("Decision Margin Threshold  τ = P(up) − P(down)", fontsize=10.5, fontweight="bold", labelpad=6)
+    ax2.set_xlabel("Threshold τ on |P(up) − P(down)|", fontsize=10.5, fontweight="bold", labelpad=6)
     ax2.set_ylabel("Validation Fee-Adjusted Cumulative Return", fontsize=10.5, fontweight="bold")
     ax2.set_xlim(0.04, 0.36)
     ax2.set_ylim(-6.0, 12.8)
@@ -174,7 +174,7 @@ def plot_model_and_engineering_summary() -> Path:
         "LSTM(256) + XGBoost",
         "TCN-LOB (Dilated Causal)",
         "DeepLOB-GRU (Ret-Weight)",
-        "DeepLOB-GRU (Plain CE) [Selected]",
+        "DeepLOB-GRU (10-Epoch Plain CE)",
         "LightGBM (270-d Stats)",
     ]
     accs = [48.85, 49.00, 51.76, 55.14, 64.15, 79.93, 79.92, 80.31]
@@ -231,13 +231,7 @@ def plot_model_and_engineering_summary() -> Path:
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
 
-    ax2.annotate(
-        "Engineering Breakthrough:\nCompiled Feature Plan + Tail-100 Slice\n3.6h (Timeout) → Pass <3h Budget (~500× Prep Speedup)",
-        xy=(2.5, 20.8), xytext=(0.08, 22.05),
-        fontsize=8.6, fontweight="bold", color="#1e3a8a",
-        bbox=dict(boxstyle="round,pad=0.35", fc="#eff6ff", ec="#93c5fd", lw=0.9),
-    )
-    ax2.set_title("(B) Competition Leaderboard Return Progression", fontsize=11.8, fontweight="bold", pad=10)
+    ax2.set_title("(B) Leaderboard Returns from Competition Notes", fontsize=11.8, fontweight="bold", pad=10)
 
     plt.tight_layout(pad=1.6)
     out_path = ASSETS_DIR / "model_ablation_overview.png"

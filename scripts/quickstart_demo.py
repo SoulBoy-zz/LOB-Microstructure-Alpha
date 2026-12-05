@@ -1,8 +1,8 @@
 """
 One-command end-to-end Quickstart Demo (no proprietary competition dataset required).
 
-What this script demonstrates in ~5 seconds:
-    1. Synthesizes realistic 163-column Level-2 LOB snapshot DataFrames matching the competition schema.
+What this script demonstrates:
+    1. Synthesizes synthetic LOB snapshots containing the 61 raw inputs required by the checkpoint.
     2. Loads the pretrained 182 KB `DeepLOB-GRU` checkpoint via `deployment/Predictor.py`.
     3. Benchmarks Naive DataFrame feature engineering vs. Compiled 3D NumPy Feature Plan speedup.
     4. Runs out-of-sample probability inference + 1 bp fee-adjusted Margin Grid Search & Oracle diagnostics.
@@ -108,15 +108,14 @@ def main() -> None:
     naive_sec = time.perf_counter() - t0
 
     t1 = time.perf_counter()
-    raw = predictor._stack_raw_batch(long_dfs)
-    _ = predictor._normalize_batch(predictor._build_model_features(raw))
+    _ = predictor._prepare_batch(long_dfs)
     compiled_sec = max(time.perf_counter() - t1, 1e-6)
 
     print(
         f"[2/4] Preprocessing benchmark (16 snapshots × 5,000 rows -> trailing 100 ticks):\n"
         f"      Naive full-DataFrame engineering : {naive_sec * 1000:8.2f} ms\n"
         f"      Compiled 3D NumPy Feature Plan   : {compiled_sec * 1000:8.2f} ms "
-        f"(~{naive_sec / compiled_sec:.1f}x speedup on 5k rows; ~10x larger on 50k platform files)"
+        f"(~{naive_sec / compiled_sec:.1f}x speedup on 5k rows)"
     )
 
     # 3. Build sliding windows from synthetic session & run batched probability inference
