@@ -1,0 +1,28 @@
+{
+   "python_version":"3.11",
+    "batch":1024,
+    "feature":[
+		"amount_delta",
+		"ask1",
+		"ask2",
+		"ask3",
+		"ask4",
+		"ask5",
+		"asize1",
+		"asize2",
+		"asize3",
+		"asize4",
+		"asize5",
+		"bid1",
+		"bid2",
+		"bid3",
+		"bid4",
+		"bid5",
+		"bsize1",
+		"bsize2",
+		"bsize3",
+		"bsize4",
+		"bsize5"
+	],
+   "label":["label_5", "label_10","label_20","label_40","label_60"]
+}

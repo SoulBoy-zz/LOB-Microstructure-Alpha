@@ -1,0 +1,22 @@
+{
+    "python_version": "3.11",
+    "batch": 256,
+    "feature": [
+    "ask_diff1", "ask_diff10", "bid_diff1", "bid_diff10", "cumspread", "imbalance", "spread1","midprice",
+    
+    "ask1", "ask2", "ask3", "ask4", "ask5",
+    "bid1", "bid2", "bid3", "bid4", "bid5",
+    
+    "asize1", "asize2", "asize3", "asize4", "asize5",
+    "bsize1", "bsize2", "bsize3", "bsize4", "bsize5",
+    
+    "ca_intst", "cb_intst", "la_intst", "lb_intst", "ma_intst", "mb_intst",
+    
+    "ca_acc", "cb_acc", "la_acc", "lb_acc", "ma_acc", "mb_acc",
+    
+    "ca_ind", "cb_ind", "la_ind", "lb_ind", "ma_ind", "mb_ind",
+    
+    "asize_rate1", "bsize_rate1", "close", "totalasize", "totalbsize"
+],
+    "label": ["label_5", "label_10","label_20","label_40","label_60"]
+  }

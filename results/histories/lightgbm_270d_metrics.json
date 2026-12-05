@@ -1,0 +1,12 @@
+{
+  "val_accuracy": 0.8030937740199846,
+  "best_iteration": 257,
+  "train_shape": [
+    1873440,
+    270
+  ],
+  "val_shape": [
+    468360,
+    270
+  ]
+}

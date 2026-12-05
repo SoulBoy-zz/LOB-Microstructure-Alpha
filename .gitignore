@@ -1,0 +1,45 @@
+# Byte-compiled / virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.env
+
+# Raw & processed competition datasets (proprietary / large)
+2026train_set/
+2026train_set_pnl/
+data/raw/
+data/processed/
+*.parquet
+*.h5
+*.hdf5
+
+# Training caches & heavy artifacts
+window_cache/
+outputs_*/
+/checkpoints/
+benchmarks/**/checkpoints/
+*.pkl
+*.zip
+
+# Ignore heavy per-sample validation dumps (>10MB), keep lightweight grids & histories
+results/*_val.csv
+results/predictions.csv
+!results/grids/*.csv
+!results/histories/*.csv
+
+# Ignore general model weights by default, explicitly allow lightweight demo checkpoint
+*.pt
+*.pth
+*.ckpt
+!deployment/checkpoints/
+!deployment/checkpoints/best_deeplob_gru_label20.pt
+
+# IDE / OS
+.vscode/
+.idea/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
